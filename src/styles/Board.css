@@ -1,0 +1,374 @@
+/* ChessBoard Container - Enforce Square Aspect Ratio */
+.chess-board-container {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-overflow-scrolling: touch;
+  /* CRITICAL FIX: Prevent the container from being affected by page scroll */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.chess-board-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  /* Ensure it stays in place */
+  transform: translateZ(0);
+}
+
+/* Board itself */
+.chess-board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border: 2px solid #1a1714;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  position: relative;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+/* Each square */
+.chess-square {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Light and dark squares */
+.chess-square.light {
+  background-color: #f0d9b5;
+}
+
+.chess-square.dark {
+  background-color: #b58863;
+}
+
+/* Square states */
+.chess-square.selected {
+  background-color: rgba(251, 191, 36, 0.6) !important;
+  box-shadow: inset 0 0 0 3px #fbbf24;
+  z-index: 10;
+}
+
+.chess-square.last-move {
+  background-color: rgba(251, 191, 36, 0.3) !important;
+  animation: move-highlight 0.5s ease-out;
+}
+
+.chess-square.in-check {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.8) 0%, rgba(220, 38, 38, 0.4) 100%) !important;
+  animation: check-pulse 1s ease-in-out infinite;
+}
+
+/* Valid move indicators */
+.chess-square.valid-move::after {
+  content: '';
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  background: rgba(20, 85, 30, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  animation: fade-in 200ms ease-out;
+}
+
+.chess-square.valid-capture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid rgba(34, 197, 94, 0.7);
+  border-radius: 8%;
+  pointer-events: none;
+  z-index: 5;
+  animation: fade-in 200ms ease-out;
+}
+
+/* Piece container - perfectly centered */
+.chess-piece {
+  width: 85%;
+  height: 85%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 3;
+}
+
+.chess-piece:active {
+  cursor: grabbing;
+}
+
+.chess-piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+  transition: transform 100ms ease-out;
+}
+
+/* Coordinate labels */
+.rank-label,
+.file-label {
+  position: absolute;
+  font-weight: bold;
+  font-size: clamp(10px, 1.5vw, 14px);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.rank-label {
+  left: 4px;
+  top: 4px;
+}
+
+.file-label {
+  right: 4px;
+  bottom: 4px;
+}
+
+.chess-square.light .rank-label,
+.chess-square.light .file-label {
+  color: #b58863;
+}
+
+.chess-square.dark .rank-label,
+.chess-square.dark .file-label {
+  color: #f0d9b5;
+}
+
+/* Hover effects */
+.chess-square:not(.disabled):hover {
+  filter: brightness(0.95);
+  z-index: 1;
+}
+
+.chess-square.disabled {
+  cursor: not-allowed;
+}
+
+/* Game Over Overlay */
+.game-over-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.game-over-card {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  min-width: 400px;
+  max-width: 90%;
+}
+
+.game-over-title {
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.game-over-result {
+  color: #374151;
+  font-size: 1.125rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Animations */
+@keyframes check-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes move-highlight {
+  0% {
+    background-color: rgba(139, 92, 246, 0.5);
+  }
+  100% {
+    background-color: inherit;
+  }
+}
+
+/* Prevent text selection during drag */
+.chess-board * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Touch device improvements */
+@media (hover: none) and (pointer: coarse) {
+  .chess-square:active {
+    background-color: rgba(139, 92, 246, 0.2) !important;
+  }
+  
+  .chess-piece {
+    cursor: pointer;
+  }
+  
+  .chess-piece:active {
+    cursor: pointer;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .chess-board-container {
+    max-width: 90vw;
+    max-height: 90vw;
+  }
+  
+  .chess-board-wrapper {
+    padding: 0.5rem;
+  }
+  
+  .rank-label,
+  .file-label {
+    font-size: 10px;
+  }
+  
+  .game-over-card {
+    min-width: 300px;
+    padding: 1.5rem;
+  }
+  
+  .game-over-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .chess-board-container {
+    max-width: 95vw;
+    max-height: 95vw;
+  }
+  
+  .chess-board-wrapper {
+    padding: 0.25rem;
+  }
+  
+  .rank-label,
+  .file-label {
+    font-size: 8px;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+  }
+  
+  .game-over-card {
+    min-width: 250px;
+    padding: 1rem;
+  }
+  
+  .game-over-title {
+    font-size: 1.25rem;
+  }
+}
+
+/* Ensure smooth performance */
+.chess-board,
+.chess-square,
+.chess-piece {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* CRITICAL: Lock the entire game page layout */
+.game-page-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Prevent scrolling during interaction - CRITICAL FIX */
+body.no-scroll,
+body.chess-dragging {
+  overflow: hidden !important;
+  position: fixed;
+  width: 100%;
+  height: 100vh;
+  overscroll-behavior: none;
+}
+
+/* CRITICAL: Ensure main content doesn't cause page scroll */
+main {
+  overscroll-behavior: contain;
+}
+
+/* Prevent move history from scrolling the page */
+.move-history-container {
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+/* Lock main game container */
+.game-container {
+  overflow: hidden;
+  position: relative;
+  overscroll-behavior: none;
+}
